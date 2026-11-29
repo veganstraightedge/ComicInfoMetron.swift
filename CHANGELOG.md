@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-28
+
 ### Added
 
 - **`issue(at:)`**: the issue whose Metron page is a URL, such as one a person pasted. It's `nil` for any other URL. The page's slug can't be looked up in Metron's API, so its number and series words are searched for, and the issue whose page it is is kept. Needs ComicInfo.swift 1.11.0.

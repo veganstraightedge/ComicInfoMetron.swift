@@ -10,7 +10,7 @@ It's the Swift counterpart of [comicinfo-metron](https://github.com/veganstraigh
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.1.0")
+  .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.2.0")
 ]
 ```
 
