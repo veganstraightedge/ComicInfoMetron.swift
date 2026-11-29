@@ -53,6 +53,12 @@ script/format   # swift format --in-place
 
 The tests answer every request with a Metron response from `Tests/ComicInfoMetronTests/Fixtures/`, so they need no token or network. The fixtures follow the schemas of [Mokkari](https://github.com/Metron-Project/mokkari), Metron's Python client; they weren't recorded from the live API.
 
+`LiveMetronTests` also call the real API, when `METRON_TOKEN` holds an API token. Without it, they're skipped:
+
+```sh
+METRON_TOKEN=your-token script/test
+```
+
 ## License
 
 [MIT](LICENSE.md)
