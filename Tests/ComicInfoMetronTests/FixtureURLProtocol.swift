@@ -16,6 +16,7 @@ final class FixtureURLProtocol: URLProtocol, @unchecked Sendable {
     "/api/issue/31660/": "issue_31660",
     "/api/issue/?cover_year=2012&number=1&series_name=Saga": "issues_saga_1_2012",
     "/api/issue/?number=1&series_name=Saga": "issues_saga_1",
+    "/api/issue/?number=1&series_name=saga": "issues_saga_1",
   ]
 
   /// A URL session whose requests are all answered here.

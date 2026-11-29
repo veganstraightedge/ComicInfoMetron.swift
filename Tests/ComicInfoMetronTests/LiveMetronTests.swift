@@ -31,4 +31,17 @@ struct LiveMetronTests {
     #expect(found.publisher == "Image Comics")
     #expect(found.writer?.contains("Brian K. Vaughan") == true)
   }
+
+  @Test(arguments: [
+    "https://metron.cloud/issue/saga-1/",
+    "https://metron.cloud/issue/saga-2012-1/",
+    "https://metron.cloud/issue/doug-wildeys-rio-the-complete-saga-2012-1/",
+  ])
+  func testAnIssueIsReadFromItsPage(page: String) async throws {
+    let url = try #require(URL(string: page))
+
+    let found = try #require(try await metron.issue(at: url))
+    #expect(found.number == "1")
+    #expect(found.webLinks == [page])
+  }
 }

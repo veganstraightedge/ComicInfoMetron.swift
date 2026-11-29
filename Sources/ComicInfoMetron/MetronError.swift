@@ -11,11 +11,14 @@ public enum MetronError: Error, Equatable, LocalizedError {
   case httpStatus(Int)
   /// A match's ID isn't a Metron issue ID, so it can't have come from `Metron`.
   case invalidIssueID(String)
+  /// No issue Metron could find has this page.
+  case noIssue(at: URL)
 
   public var errorDescription: String? {
     switch self {
     case .httpStatus(let status): "Metron answered with HTTP status \(status)."
     case .invalidIssueID(let id): "“\(id)” isn't a Metron issue ID."
+    case .noIssue(let url): "Metron has no issue at \(url.absoluteString)."
     }
   }
 }

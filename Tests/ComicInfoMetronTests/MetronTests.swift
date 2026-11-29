@@ -67,6 +67,29 @@ struct MetronTests {
     #expect(found.webLinks == ["https://metron.cloud/issue/saga-2012-1/"])
   }
 
+  @Test func testAnIssuePageURLReadsTheIssue() async throws {
+    let url = try #require(URL(string: "https://metron.cloud/issue/saga-2012-1/"))
+
+    let found = try #require(try await metron.issue(at: url))
+
+    #expect(found.series == "Saga")
+    #expect(found.number == "1")
+    #expect(found.title == "Chapter One")
+    #expect(found.webLinks == ["https://metron.cloud/issue/saga-2012-1/"])
+  }
+
+  @Test func testOtherURLsAreNotMetronsIssues() async throws {
+    let url = try #require(URL(string: "https://metron.cloud/series/saga-2012/"))
+    #expect(try await metron.issue(at: url) == nil)
+  }
+
+  @Test func testAnIssuePageMetronDoesNotHaveIsNotFound() async throws {
+    let url = try #require(URL(string: "https://metron.cloud/issue/saga-1999-1/"))
+    await #expect(throws: MetronError.noIssue(at: url)) {
+      try await metron.issue(at: url)
+    }
+  }
+
   @Test func testCreditsGoToTheirRoles() async throws {
     let match = try #require(try await metron.matches(for: issue).first)
     let found = try await metron.issue(for: match)

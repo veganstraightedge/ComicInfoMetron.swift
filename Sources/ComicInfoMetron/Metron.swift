@@ -52,6 +52,35 @@ public struct Metron: ComicInfo.MetadataSource {
     return IssueMapping(issue: found).issue
   }
 
+  /// The issue whose Metron page is `url`, such as `https://metron.cloud/issue/saga-2012-1/`, or
+  /// `nil` for any other URL.
+  ///
+  /// Metron's API can't look up a page's slug, so the issues with its number in series named like
+  /// it are searched for, one of the series' words at a time, and the one whose page is `url` is
+  /// kept. It throws `MetronError.noIssue` when none of them is.
+  public func issue(at url: URL) async throws -> ComicInfo.Issue? {
+    guard let page = IssuePage(url: url) else { return nil }
+
+    for word in page.searchWords.prefix(Self.searchesPerPage) {
+      let found = try await client.findIssues(series: word, number: page.number, coverYear: nil)
+      guard !found.isEmpty else { continue }
+
+      // Every series named like the page's has each of its words, so the first word that finds
+      // any issues finds this one, if Metron has it.
+      for candidate in found where page.couldBe(series: candidate.series.name ?? "") {
+        let issue = try await client.issue(candidate.id)
+        if let resourceURL = issue.resourceUrl.flatMap(URL.init(string:)), IssuePage(url: resourceURL) == page {
+          return IssueMapping(issue: issue).issue
+        }
+      }
+      break
+    }
+    throw MetronError.noIssue(at: url)
+  }
+
+  /// How many of a page's words are searched for, at most, before it isn't found.
+  private static let searchesPerPage = 3
+
   /// One issue from the issue list as a match.
   ///
   /// Metron's issue pages are addressed by a slug, which the list doesn't have, so it has no site URL.
