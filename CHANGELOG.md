@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-28
+
 ### Added
 
 - **Live API tests**, run against the real Metron API when `METRON_TOKEN` is set and skipped when it isn't.
