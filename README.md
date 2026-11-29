@@ -10,7 +10,7 @@ It's the Swift counterpart of [comicinfo-metron](https://github.com/veganstraigh
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.1.0")
+  .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.2.0")
 ]
 ```
 
@@ -32,6 +32,7 @@ let updated = issue.fillingBlanks(from: found)
 - It finds the issue with that number in every series whose name contains the issue's series, and ranks the matches by series name, then cover year.
 - A match has no site URL: Metron's issue pages are addressed by a slug its search results don't include.
 - `issue(for:)` reads the issue: series, volume, title (or else its first story's title), cover year and month, publisher, imprint, summary, genres, credits by role, characters, teams, story arcs, and the issue's Metron page as its web link.
+- `issue(at:)` reads the same from an issue's Metron page, such as `https://metron.cloud/issue/saga-2012-1/`. It's `nil` for any other URL. Metron's API can't look up a page's slug, so the issues with the slug's number, in series named like the slug, are searched for, and the one whose page it is is kept. It throws `MetronError.noIssue` when none is.
 - A request Metron refuses throws `MetronError.httpStatus`, such as 401 for a wrong token.
 
 ## Credit
