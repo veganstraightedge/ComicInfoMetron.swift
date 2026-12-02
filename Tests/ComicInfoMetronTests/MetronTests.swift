@@ -90,6 +90,28 @@ struct MetronTests {
     }
   }
 
+  @Test func testAKeptResponseIsReadAsTheIssueWouldBe() async throws {
+    let fixture = try #require(
+      Bundle.module.url(forResource: "issue_31660", withExtension: "json", subdirectory: "Fixtures"))
+    let match = try #require(try await metron.matches(for: issue).first)
+
+    let kept = try Metron.issue(fromResponse: Data(contentsOf: fixture))
+    let fetched = try await metron.issue(for: match)
+
+    #expect(kept.series == fetched.series)
+    #expect(kept.number == fetched.number)
+    #expect(kept.title == fetched.title)
+    #expect(kept.writer == fetched.writer)
+    #expect(kept.characters == fetched.characters)
+    #expect(kept.webLinks == fetched.webLinks)
+  }
+
+  @Test func testAKeptResponseThatIsNotAnIssueIsAnError() {
+    #expect(throws: DecodingError.self) {
+      try Metron.issue(fromResponse: Data(#"{"count":0,"results":[]}"#.utf8))
+    }
+  }
+
   @Test func testCreditsGoToTheirRoles() async throws {
     let match = try #require(try await metron.matches(for: issue).first)
     let found = try await metron.issue(for: match)

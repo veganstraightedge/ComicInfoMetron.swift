@@ -27,8 +27,13 @@ public struct Metron: ComicInfo.MetadataSource {
   ///   - token: The account's Metron API token.
   ///   - userAgent: Names the app, such as "MyApp/1.0".
   ///   - session: The URL session requests are made with.
-  public init(token: String, userAgent: String, session: URLSession = .shared) {
-    client = Client(token: token, userAgent: userAgent, session: session)
+  ///   - recorder: Handed each response Metron answers with, as Metron sent it, such as to keep it
+  ///     on disk. Refused requests aren't handed to it.
+  public init(
+    token: String, userAgent: String, session: URLSession = .shared,
+    recorder: (any ComicInfo.ResponseRecorder)? = nil
+  ) {
+    client = Client(token: token, userAgent: userAgent, session: session, recorder: recorder)
   }
 
   public func missingDetails(for issue: ComicInfo.Issue) -> String? {
@@ -44,6 +49,13 @@ public struct Metron: ComicInfo.MetadataSource {
     let number = Self.nonBlank(issue.number) ?? ""
     let found = try await client.findIssues(series: series, number: number, coverYear: issue.year)
     return found.map(Self.match).ranked(for: issue)
+  }
+
+  /// The issue in a response Metron answered with for one issue, `issue/<id>/`, such as one a
+  /// recorder kept, read as `issue(for:)` reads it, with no network.
+  public static func issue(fromResponse body: Data) throws -> ComicInfo.Issue {
+    let found: Responses.Issue = try Client.decode(body)
+    return IssueMapping(issue: found).issue
   }
 
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {

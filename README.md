@@ -10,7 +10,7 @@ It's the Swift counterpart of [comicinfo-metron](https://github.com/veganstraigh
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.2.0")
+  .package(url: "https://github.com/veganstraightedge/ComicInfoMetron.swift.git", from: "0.3.0")
 ]
 ```
 
@@ -33,6 +33,8 @@ let updated = issue.fillingBlanks(from: found)
 - A match has no site URL: Metron's issue pages are addressed by a slug its search results don't include.
 - `issue(for:)` reads the issue: series, volume, title (or else its first story's title), cover year and month, publisher, imprint, summary, genres, credits by role, characters, teams, story arcs, and the issue's Metron page as its web link.
 - `issue(at:)` reads the same from an issue's Metron page, such as `https://metron.cloud/issue/saga-2012-1/`. It's `nil` for any other URL. Metron's API can't look up a page's slug, so the issues with the slug's number, in series named like the slug, are searched for, and the one whose page it is is kept. It throws `MetronError.noIssue` when none is.
+- `recorder:` takes a `ComicInfo.ResponseRecorder`, such as [ComicInfoLocal.swift](https://github.com/veganstraightedge/ComicInfoLocal.swift)'s, and hands it each response Metron answers with, as Metron sent it. Refused requests aren't handed to it.
+- `Metron.issue(fromResponse:)` reads a kept response for one issue as `issue(for:)` would, with no network.
 - A request Metron refuses throws `MetronError.httpStatus`, such as 401 for a wrong token.
 
 ## Credit
