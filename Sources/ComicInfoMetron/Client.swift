@@ -3,6 +3,7 @@
 // ComicInfoMetron
 //
 
+import ComicInfo
 import Foundation
 
 /// Calls the Metron API with one account's API token.
@@ -17,6 +18,8 @@ struct Client: Sendable {
   let token: String
   let userAgent: String
   let session: URLSession
+  /// Handed each response read without error, or `nil`.
+  let recorder: (any ComicInfo.ResponseRecorder)?
 
   /// The issues numbered `number` in series whose names contain `series`, narrowed to a cover year when there is one.
   func findIssues(series: String, number: String, coverYear: Int?) async throws -> [Responses.IssueSummary] {
@@ -48,6 +51,13 @@ struct Client: Sendable {
     if let response = response as? HTTPURLResponse, response.statusCode != 200 {
       throw MetronError.httpStatus(response.statusCode)
     }
+    let decoded: Response = try Self.decode(data)
+    try recorder?.record(url: request.url!, body: data)
+    return decoded
+  }
+
+  /// A Metron response's JSON, decoded.
+  static func decode<Response: Decodable>(_ data: Data) throws -> Response {
     let decoder = JSONDecoder()
     decoder.keyDecodingStrategy = .convertFromSnakeCase
     return try decoder.decode(Response.self, from: data)

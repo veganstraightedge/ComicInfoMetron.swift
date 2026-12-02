@@ -27,8 +27,13 @@ public struct Metron: ComicInfo.MetadataSource {
   ///   - token: The account's Metron API token.
   ///   - userAgent: Names the app, such as "MyApp/1.0".
   ///   - session: The URL session requests are made with.
-  public init(token: String, userAgent: String, session: URLSession = .shared) {
-    client = Client(token: token, userAgent: userAgent, session: session)
+  ///   - recorder: Handed each response Metron answers with, as Metron sent it, such as to keep it
+  ///     on disk. Refused requests aren't handed to it.
+  public init(
+    token: String, userAgent: String, session: URLSession = .shared,
+    recorder: (any ComicInfo.ResponseRecorder)? = nil
+  ) {
+    client = Client(token: token, userAgent: userAgent, session: session, recorder: recorder)
   }
 
   public func missingDetails(for issue: ComicInfo.Issue) -> String? {
