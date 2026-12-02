@@ -51,6 +51,13 @@ public struct Metron: ComicInfo.MetadataSource {
     return found.map(Self.match).ranked(for: issue)
   }
 
+  /// The issue in a response Metron answered with for one issue, `issue/<id>/`, such as one a
+  /// recorder kept, read as `issue(for:)` reads it, with no network.
+  public static func issue(fromResponse body: Data) throws -> ComicInfo.Issue {
+    let found: Responses.Issue = try Client.decode(body)
+    return IssueMapping(issue: found).issue
+  }
+
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {
     guard let id = Int(match.id) else { throw MetronError.invalidIssueID(match.id) }
     let found = try await client.issue(id)

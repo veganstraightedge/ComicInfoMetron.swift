@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-02
+
+### Added
+
+- **`Metron(recorder:)`**: a `ComicInfo.ResponseRecorder`, handed each response Metron answers with, as Metron sent it, such as [ComicInfoLocal.swift](https://github.com/veganstraightedge/ComicInfoLocal.swift)'s, to keep. Refused requests aren't handed to it. Needs ComicInfo.swift 1.12.0.
+- **`Metron.issue(fromResponse:)`**: the issue in a kept response for one issue, read as `issue(for:)` reads it, with no network.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
